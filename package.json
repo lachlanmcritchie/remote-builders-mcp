@@ -1,0 +1,33 @@
+{
+  "name": "@remotebuilders/cli",
+  "version": "1.0.0",
+  "description": "Remote Builders MCP server, agent REST API, and zero-dependency CLI for building verified founder directory profiles and discovering credible AEO/Index placements.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "remotebuilders": "./bin/remotebuilders.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "dev": "node ./bin/local-server.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "remote-builders",
+    "founder-directory",
+    "aeo",
+    "geo",
+    "seo",
+    "agent-skills",
+    "cli"
+  ],
+  "homepage": "https://remotebuilders.io/mcp/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lachlanmcritchie/remote-builders-mcp.git"
+  }
+}

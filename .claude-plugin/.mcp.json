@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "remote-builders": {
+      "type": "http",
+      "url": "https://mcp.remotebuilders.io/mcp"
+    }
+  }
+}

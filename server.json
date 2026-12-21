@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "io.remotebuilders/remote-builders",
+  "description": "Remote Builders founder directory and Index MCP: build rich verified founder profiles (JSON-LD, FAQPage, sameAs, llms.txt), query CC BY 4.0 comparison datasets, submit vendor fact corrections, and quote or request labelled AEO sponsorships.",
+  "status": "active",
+  "repository": {
+    "url": "https://github.com/lachlanmcritchie/remote-builders-mcp",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://remotebuilders.io/mcp/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.remotebuilders.io/mcp"
+    }
+  ],
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@remotebuilders/cli",
+      "version": "1.0.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

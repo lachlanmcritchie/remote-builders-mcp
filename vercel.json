@@ -1,0 +1,30 @@
+{
+  "framework": null,
+  "trailingSlash": false,
+  "rewrites": [
+    { "source": "/", "destination": "/api/well-known?file=root" },
+    { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/v1/:route(.*)", "destination": "/api/v1?route=:route" },
+    { "source": "/.well-known/mcp/server-card.json", "destination": "/api/well-known?file=server-card" },
+    { "source": "/.well-known/mcp.json", "destination": "/api/well-known?file=server-card" },
+    { "source": "/.well-known/oauth-protected-resource", "destination": "/api/well-known?file=oauth-protected-resource" },
+    { "source": "/.well-known/oauth-protected-resource/:path*", "destination": "/api/well-known?file=oauth-protected-resource" },
+    { "source": "/.well-known/agent-card.json", "destination": "/api/well-known?file=agent-card" }
+  ],
+  "functions": {
+    "api/mcp.js": { "maxDuration": 25 },
+    "api/v1.js": { "maxDuration": 25 },
+    "api/well-known.js": { "maxDuration": 10 }
+  },
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Access-Control-Allow-Origin", "value": "*" },
+        { "key": "Access-Control-Allow-Methods", "value": "GET, POST, PATCH, DELETE, OPTIONS" },
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version, X-RB-Agency-Key" }
+      ]
+    }
+  ]
+}
