@@ -1,6 +1,6 @@
 {
   "name": "@remotebuilders/cli",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Remote Builders MCP server, agent REST API, and zero-dependency CLI for building verified founder directory profiles and discovering credible AEO/Index placements.",
   "type": "module",
   "license": "MIT",

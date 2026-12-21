@@ -26,7 +26,7 @@ claude mcp add --transport http remote-builders https://mcp.remotebuilders.io/mc
 ### 3. Zero-Install REST API (`curl`)
 Validate a founder profile and get a 0-100 strength score + JSON-LD preview with zero setup:
 ```bash
-curl -sS -X POST https://remotebuilders.io/api/agent/profiles/draft \
+curl -sS -X POST https://mcp.remotebuilders.io/v1/profiles/draft \
   -H "Content-Type: application/json" \
   -d '{
     "dry_run": true,
@@ -45,8 +45,14 @@ curl -sS -X POST https://remotebuilders.io/api/agent/profiles/draft \
 ### 4. Zero-Dependency CLI / Stdio Bridge
 ```bash
 npx -y @remotebuilders/cli guide profile
+npx -y @remotebuilders/cli profile init .
+npx -y @remotebuilders/cli profile validate remotebuilders-profile.json --verify-urls
+npx -y @remotebuilders/cli profile draft remotebuilders-profile.json
+npx -y @remotebuilders/cli login
+npx -y @remotebuilders/cli profile update <slug> remotebuilders-profile.json
 npx -y @remotebuilders/cli search comparisons ai
 npx -y @remotebuilders/cli inventory
+npx -y @remotebuilders/cli agency stats
 npx -y @remotebuilders/cli mcp   # stdio bridge for stdio-only MCP clients
 ```
 
@@ -57,9 +63,14 @@ npx -y @remotebuilders/cli mcp   # stdio bridge for stdio-only MCP clients
 | `rb_guide` | `GET /v1/guide?topic=profile\|correction\|sponsor` | Live schemas, enums, editorial rules, and playbooks |
 | `rb_search` | `GET /v1/search?scope=directory\|comparisons\|perks\|events\|inventory` | Query live directory, CC BY 4.0 Index data, perks, events, inventory |
 | `rb_profile_draft` | `POST /v1/profiles/draft` | Dry-run validate (0-100 score + JSON-LD) or stage a 1-click founder claim draft |
-| `rb_profile_manage` | `GET /v1/profiles/:slug` / `GET /v1/profiles/status` | Look up live profiles or check staged draft status |
+| `rb_profile_manage` | `GET/PATCH /v1/profiles/:slug` / `GET /v1/profiles/status` | Look up live profiles, check staged drafts, or update a claimed profile via RFC 8628 Bearer token |
 | `rb_index_fact` | `POST /v1/index/corrections` | Free vendor right-of-reply with live URL + verbatim <= 25-word quote check |
 | `rb_placement` | `GET/POST /v1/placements/*` | Browse Index sponsorship inventory, quote annual bundles, request booking |
+
+Additional v1.1 REST endpoints:
+- `GET /v1/live-profile/:slug[.md|.json]`: Edge-cached HTML, Markdown, and JSON profile renderer
+- `GET /v1/agency/stats`: Authenticated agency partner claim-rate and recurring referral stats (`X-RB-Agency-Key`)
+- `POST /v1/webhooks/stripe`: HMAC-SHA256 verified Stripe webhook for approved sponsorship payment confirmation
 
 ## Editorial Integrity & Safety Guardrails
 

@@ -1,9 +1,48 @@
 // Vercel serverless router for /v1/* (proxied at https://remotebuilders.io/api/agent/*).
-// 1-to-1 zero-install REST mirror of the 6 Remote Builders MCP tools.
+// 1-to-1 zero-install REST mirror of the 6 Remote Builders MCP tools plus live profile, agency stats, and Stripe webhook.
 
 import { MCP_ORIGIN, SERVER_NAME, SERVER_VERSION, SITE_ORIGIN } from '../lib/constants.mjs';
-import { checkRateLimit, clientIp, readJsonBody, sendEmpty, sendJson } from '../lib/http.mjs';
+import { getProfileDetail } from '../lib/data.mjs';
+import {
+  checkRateLimit,
+  clientIp,
+  readJsonBody,
+  readRawBody,
+  sendEmpty,
+  sendJson,
+  sendText,
+} from '../lib/http.mjs';
+import { renderLiveProfileHtml, renderLiveProfileMarkdown } from '../lib/live-profile.mjs';
 import { executeTool } from '../lib/mcp-protocol.mjs';
+import {
+  fetchLiveSupabaseProfile,
+  getAgencyPartnerStats,
+  markPlacementPaid,
+  resolveAgencyPartner,
+} from '../lib/storage.mjs';
+import { extractStripePaymentRef, verifyStripeSignature } from '../lib/stripe.mjs';
+
+function normalizeLiveProfileRow(row) {
+  if (!row) return null;
+  return {
+    slug: row.slug,
+    company: row.company || row.business || row.business_name || '',
+    website: row.website || '',
+    founder: row.founder || row.name || row.display_name || null,
+    tagline: row.tagline || row.one_liner || '',
+    who_its_for: row.who_its_for || '',
+    about: row.about || row.overview || '',
+    about_you: row.about_you || row.about_me || '',
+    city: row.city || '',
+    industry: row.industry || '',
+    business_size: row.business_size || '',
+    linkedin: row.linkedin || null,
+    can_help: row.can_help || [],
+    ugc_links: row.ugc_links ?? null,
+    editorial_link_status: row.editorial_link_status || null,
+    rich_extras: row.rich_extras || null,
+  };
+}
 
 export default async function handler(req, res, { env = process.env, fetchImpl = fetch } = {}) {
   if (req.method === 'OPTIONS') return sendEmpty(res, 204);
@@ -29,7 +68,36 @@ export default async function handler(req, res, { env = process.env, fetchImpl =
       docs: `${SITE_ORIGIN}/mcp/`,
       partners: `${SITE_ORIGIN}/partners/`,
       storage_ready: Boolean(env.SUPABASE_URL && env.SUPABASE_SERVICE_ROLE_KEY),
+      stripe_webhook_ready: Boolean(env.STRIPE_WEBHOOK_SECRET),
     });
+  }
+
+  // POST /v1/webhooks/stripe: server-to-server signed webhook; reads exact raw body before JSON parsing.
+  if (req.method === 'POST' && route === 'webhooks/stripe') {
+    try {
+      if (!env.STRIPE_WEBHOOK_SECRET) {
+        return sendJson(res, 503, { ok: false, error: 'Stripe webhook secret is not configured.' });
+      }
+      const rawBody = await readRawBody(req, 256 * 1024);
+      const sig = verifyStripeSignature(rawBody, req.headers?.['stripe-signature'], env.STRIPE_WEBHOOK_SECRET);
+      if (!sig.ok) {
+        return sendJson(res, 400, { ok: false, error: sig.error });
+      }
+      let event;
+      try {
+        event = JSON.parse(rawBody);
+      } catch {
+        return sendJson(res, 400, { ok: false, error: 'Invalid JSON webhook payload.' });
+      }
+      const paymentRef = extractStripePaymentRef(event);
+      if (!paymentRef) {
+        return sendJson(res, 200, { ok: true, ignored: true, event_type: event?.type || null });
+      }
+      const result = await markPlacementPaid(paymentRef, { env, fetchImpl });
+      return sendJson(res, 200, { ok: true, event_type: paymentRef.event_type, ...result });
+    } catch (err) {
+      return sendJson(res, err.status || 500, { ok: false, error: err.message || 'Webhook processing error.' });
+    }
   }
 
   // Rate limit write routes more strictly than reads.
@@ -88,6 +156,63 @@ export default async function handler(req, res, { env = process.env, fetchImpl =
       return sendJson(res, data.found ? 200 : 404, data);
     }
 
+    // PATCH /v1/profiles/:slug (requires RFC 8628 founder Bearer token)
+    if (req.method === 'PATCH' && route.startsWith('profiles/') && route.split('/').length === 2) {
+      const slug = route.split('/')[1];
+      const body = await readJsonBody(req, 128 * 1024);
+      const data = await executeTool(
+        'rb_profile_manage',
+        {
+          action: 'update',
+          slug,
+          profile: body.profile ?? body,
+          verify_urls: Boolean(body.verify_urls ?? body.verifyUrls ?? false),
+        },
+        ctx,
+      );
+      const extraHeaders =
+        data.status === 401 ? { 'WWW-Authenticate': 'Bearer realm="remote-builders", error="invalid_token"' } : {};
+      return sendJson(res, data.ok ? 200 : data.status || 422, data, extraHeaders);
+    }
+
+    // GET /v1/live-profile/:slug[.md|.json]: edge-cached instant profile renderer
+    if (req.method === 'GET' && route.startsWith('live-profile/') && route.split('/').length === 2) {
+      const rawSeg = route.split('/')[1];
+      const match = /^([a-z0-9-]+?)(?:\.(md|json))?$/i.exec(rawSeg);
+      if (!match) return sendJson(res, 400, { ok: false, error: 'Invalid profile slug.' });
+      const slug = match[1].toLowerCase();
+      const format = (match[2] || url.searchParams.get('format') || 'html').toLowerCase();
+
+      const liveRow = (await fetchLiveSupabaseProfile(slug, { env, fetchImpl })) || (await getProfileDetail(slug, fetchImpl));
+      const profile = normalizeLiveProfileRow(liveRow);
+      if (!profile) return sendJson(res, 404, { ok: false, error: `Profile not found: ${slug}` });
+
+      const cacheHeaders = { 'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=86400' };
+      if (format === 'json') {
+        return sendJson(res, 200, { ok: true, profile }, cacheHeaders);
+      }
+      if (format === 'md' || format === 'markdown') {
+        return sendText(res, 200, renderLiveProfileMarkdown(profile), 'text/markdown; charset=utf-8', cacheHeaders);
+      }
+      return sendText(res, 200, renderLiveProfileHtml(profile), 'text/html; charset=utf-8', cacheHeaders);
+    }
+
+    // GET /v1/agency/stats: authenticated agency partner scorecard
+    if (req.method === 'GET' && route === 'agency/stats') {
+      if (!ctx.agencyKey) {
+        return sendJson(res, 401, { ok: false, error: 'Missing X-RB-Agency-Key header.' });
+      }
+      if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) {
+        return sendJson(res, 503, { ok: false, error: 'Agency partner storage is not enabled yet.' });
+      }
+      const partner = await resolveAgencyPartner(ctx.agencyKey, { env, fetchImpl });
+      if (!partner || partner.status !== 'active') {
+        return sendJson(res, 403, { ok: false, error: 'Invalid or inactive agency API key.' });
+      }
+      const stats = await getAgencyPartnerStats(partner, { env, fetchImpl });
+      return sendJson(res, 200, { ok: true, ...stats });
+    }
+
     // POST /v1/index/corrections
     if (req.method === 'POST' && route === 'index/corrections') {
       const body = await readJsonBody(req, 64 * 1024);
@@ -134,12 +259,16 @@ export default async function handler(req, res, { env = process.env, fetchImpl =
         'GET /v1/search?scope=directory|comparisons|perks|events|inventory&q=...',
         'POST /v1/profiles/draft',
         'GET /v1/profiles/:slug',
+        'PATCH /v1/profiles/:slug',
         'GET /v1/profiles/status?draft_token=...',
+        'GET /v1/live-profile/:slug[.md|.json]',
+        'GET /v1/agency/stats',
         'POST /v1/index/corrections',
         'GET /v1/placements/inventory',
         'POST /v1/placements/quote',
         'POST /v1/placements/request',
         'GET /v1/placements/status?inquiry_token=...',
+        'POST /v1/webhooks/stripe',
       ],
     });
   } catch (err) {

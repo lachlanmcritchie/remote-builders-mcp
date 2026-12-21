@@ -64,7 +64,7 @@ export default function handler(req, res) {
       },
       capabilities: {
         mcp: `${MCP_ORIGIN}/mcp`,
-        rest: `${SITE_ORIGIN}/api/agent`,
+        rest: `${MCP_ORIGIN}/v1`,
         openapi: `${SITE_ORIGIN}/openapi.json`,
         skill: `${SITE_ORIGIN}/SKILL.md`,
       },

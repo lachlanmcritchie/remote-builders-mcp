@@ -1,6 +1,6 @@
 {
   "name": "remote-builders",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Build verified founder directory profiles with JSON-LD and llms.txt, search Remote Builders members, perks and CC BY 4.0 Index datasets, and quote or request labelled AEO/Index placements.",
   "author": {
     "name": "Remote Builders",
