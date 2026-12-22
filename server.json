@@ -1,8 +1,8 @@
 {
-  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.remotebuilders/remote-builders",
-  "description": "Remote Builders founder directory and Index MCP: build rich verified founder profiles (JSON-LD, FAQPage, sameAs, llms.txt), query CC BY 4.0 comparison datasets, submit vendor fact corrections, and quote or request labelled AEO sponsorships.",
-  "status": "active",
+  "title": "Remote Builders",
+  "description": "Remote Builders founder directory & Index MCP: verified founder profiles, datasets & AEO placements.",
   "repository": {
     "url": "https://github.com/lachlanmcritchie/remote-builders-mcp",
     "source": "github"

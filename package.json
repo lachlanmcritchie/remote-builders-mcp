@@ -1,6 +1,15 @@
 {
   "name": "@remotebuilders/cli",
+  "mcpName": "io.remotebuilders/remote-builders",
   "version": "1.1.0",
+  "files": [
+    "bin/",
+    "lib/",
+    "skills/",
+    ".claude-plugin/",
+    "server.json",
+    "README.md"
+  ],
   "description": "Remote Builders MCP server, agent REST API, and zero-dependency CLI for building verified founder directory profiles and discovering credible AEO/Index placements.",
   "type": "module",
   "license": "MIT",
