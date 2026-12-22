@@ -1,6 +1,8 @@
 # Remote Builders MCP, Agent API & CLI
 
-Official Model Context Protocol (MCP) server, zero-install REST API, Agent Skills, and zero-dependency CLI for **[Remote Builders](https://remotebuilders.io)**.
+[![Remote Builders MCP connector](https://glama.ai/mcp/connectors/io.remotebuilders/remote-builders/badges/score.svg)](https://glama.ai/mcp/connectors/io.remotebuilders/remote-builders)
+
+Official Model Context Protocol (MCP) server (`io.remotebuilders/remote-builders` on the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.remotebuilders%2Fremote-builders/versions/1.1.0) and [Glama](https://glama.ai/mcp/connectors/io.remotebuilders/remote-builders)), zero-install REST API, Agent Skills, and zero-dependency CLI for **[Remote Builders](https://remotebuilders.io)**.
 
 Build verified 10/10 founder directory profiles (with `ProfilePage`, `Organization`, `Person`, and `FAQPage` JSON-LD, `sameAs`, same-domain deep links, and `llms.txt` presence), query CC BY 4.0 comparison datasets, submit free verifiable vendor fact corrections, and discover or quote labelled AEO/Index sponsorships.
 
