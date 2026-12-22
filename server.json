@@ -14,21 +14,5 @@
       "type": "streamable-http",
       "url": "https://mcp.remotebuilders.io/mcp"
     }
-  ],
-  "packages": [
-    {
-      "registryType": "npm",
-      "identifier": "remotebuilders",
-      "version": "1.1.0",
-      "transport": {
-        "type": "stdio"
-      },
-      "packageArguments": [
-        {
-          "type": "positional",
-          "value": "mcp"
-        }
-      ]
-    }
   ]
 }
