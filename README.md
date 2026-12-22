@@ -44,16 +44,16 @@ curl -sS -X POST https://mcp.remotebuilders.io/v1/profiles/draft \
 
 ### 4. Zero-Dependency CLI / Stdio Bridge
 ```bash
-npx -y @remotebuilders/cli guide profile
-npx -y @remotebuilders/cli profile init .
-npx -y @remotebuilders/cli profile validate remotebuilders-profile.json --verify-urls
-npx -y @remotebuilders/cli profile draft remotebuilders-profile.json
-npx -y @remotebuilders/cli login
-npx -y @remotebuilders/cli profile update <slug> remotebuilders-profile.json
-npx -y @remotebuilders/cli search comparisons ai
-npx -y @remotebuilders/cli inventory
-npx -y @remotebuilders/cli agency stats
-npx -y @remotebuilders/cli mcp   # stdio bridge for stdio-only MCP clients
+npx -y remotebuilders guide profile
+npx -y remotebuilders profile init .
+npx -y remotebuilders profile validate remotebuilders-profile.json --verify-urls
+npx -y remotebuilders profile draft remotebuilders-profile.json
+npx -y remotebuilders login
+npx -y remotebuilders profile update <slug> remotebuilders-profile.json
+npx -y remotebuilders search comparisons ai
+npx -y remotebuilders inventory
+npx -y remotebuilders agency stats
+npx -y remotebuilders mcp   # stdio bridge for stdio-only MCP clients
 ```
 
 ## Tools (6 Lean Tools, <1,000 Schema Tokens)

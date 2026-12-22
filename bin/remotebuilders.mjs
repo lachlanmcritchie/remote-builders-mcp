@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // Zero-dependency CLI & stdio MCP bridge for Remote Builders.
 // Usage:
-//   npx -y @remotebuilders/cli guide [profile|correction|sponsor]
-//   npx -y @remotebuilders/cli search <directory|comparisons|perks|events|inventory> [query]
-//   npx -y @remotebuilders/cli login
-//   npx -y @remotebuilders/cli profile init [dir] [--out remotebuilders-profile.json] [--stdout]
-//   npx -y @remotebuilders/cli profile validate <profile.json> [--verify-urls]
-//   npx -y @remotebuilders/cli profile draft <profile.json> [--verify-urls]
-//   npx -y @remotebuilders/cli profile update <slug> <profile.json> [--verify-urls]
-//   npx -y @remotebuilders/cli profile status <slug> [--token <draft_token>]
-//   npx -y @remotebuilders/cli inventory [category]
-//   npx -y @remotebuilders/cli quote --tier category_sponsor --categories ai-coding-assistants --website https://acme.com
-//   npx -y @remotebuilders/cli agency stats
-//   npx -y @remotebuilders/cli mcp   (stdio-to-Streamable-HTTP bridge for stdio-only MCP clients)
+//   npx -y remotebuilders guide [profile|correction|sponsor]
+//   npx -y remotebuilders search <directory|comparisons|perks|events|inventory> [query]
+//   npx -y remotebuilders login
+//   npx -y remotebuilders profile init [dir] [--out remotebuilders-profile.json] [--stdout]
+//   npx -y remotebuilders profile validate <profile.json> [--verify-urls]
+//   npx -y remotebuilders profile draft <profile.json> [--verify-urls]
+//   npx -y remotebuilders profile update <slug> <profile.json> [--verify-urls]
+//   npx -y remotebuilders profile status <slug> [--token <draft_token>]
+//   npx -y remotebuilders inventory [category]
+//   npx -y remotebuilders quote --tier category_sponsor --categories ai-coding-assistants --website https://acme.com
+//   npx -y remotebuilders agency stats
+//   npx -y remotebuilders mcp   (stdio-to-Streamable-HTTP bridge for stdio-only MCP clients)
 
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -248,7 +248,7 @@ Commands:
       await writeFile(outPath, `${JSON.stringify(draft, null, 2)}\n`, 'utf8');
       console.log(`Wrote starter profile to ${outPath}`);
       console.log('Edit your founder details, then run:');
-      console.log(`  npx -y @remotebuilders/cli profile validate ${outPath} --verify-urls`);
+      console.log(`  npx -y remotebuilders profile validate ${outPath} --verify-urls`);
       return;
     }
     if (sub === 'validate' || sub === 'draft') {

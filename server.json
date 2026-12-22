@@ -18,7 +18,7 @@
   "packages": [
     {
       "registryType": "npm",
-      "identifier": "@remotebuilders/cli",
+      "identifier": "remotebuilders",
       "version": "1.1.0",
       "transport": {
         "type": "stdio"
