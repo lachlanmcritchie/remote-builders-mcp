@@ -8,7 +8,7 @@ import {
   SITE_ORIGIN,
 } from '../lib/constants.mjs';
 import { sendEmpty, sendJson } from '../lib/http.mjs';
-import { MCP_TOOLS } from '../lib/mcp-protocol.mjs';
+import { MCP_TOOLS, SUPPORTED_PROTOCOL_VERSIONS } from '../lib/mcp-protocol.mjs';
 
 export default function handler(req, res) {
   if (req.method === 'OPTIONS') return sendEmpty(res, 204);
@@ -21,6 +21,7 @@ export default function handler(req, res) {
       name: SERVER_NAME,
       title: 'Remote Builders MCP',
       version: SERVER_VERSION,
+      supported_protocol_versions: SUPPORTED_PROTOCOL_VERSIONS,
       description:
         'Build verified founder directory profiles with JSON-LD & llms.txt, search Remote Builders directory/perks/events/Index datasets, submit verifiable vendor facts, and quote or request labelled AEO/Index sponsorships.',
       website: `${SITE_ORIGIN}/mcp/`,
@@ -36,7 +37,13 @@ export default function handler(req, res) {
         required: false,
         optional_schemes: ['oauth2-device', 'agency-api-key'],
       },
-      tools: MCP_TOOLS.map(t => ({ name: t.name, description: t.description })),
+      tools: MCP_TOOLS.map(t => ({
+        name: t.name,
+        title: t.title,
+        description: t.description,
+        inputSchema: t.inputSchema,
+        annotations: t.annotations,
+      })),
     }, { 'Cache-Control': 'public, max-age=300' });
   }
 

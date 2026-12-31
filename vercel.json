@@ -23,7 +23,7 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Access-Control-Allow-Methods", "value": "GET, POST, PATCH, DELETE, OPTIONS" },
-        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version, X-RB-Agency-Key" }
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version, MCP-Method, MCP-Name, Last-Event-Id, X-RB-Agency-Key" }
       ]
     }
   ]

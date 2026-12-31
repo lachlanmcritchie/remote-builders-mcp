@@ -14,19 +14,19 @@ Read full policy: `https://remotebuilders.io/editorial-policy/` and `https://rem
 - **Free Vendor Right-of-Reply:** Any vendor can submit verifiable pricing or feature updates (with public `source_url` and a verbatim quote of 3 to 25 words) for free at any time.
 
 ## Endpoints
-- **MCP (Streamable HTTP):** `https://mcp.remotebuilders.io/mcp`
-- **Zero-Install REST API:** `https://remotebuilders.io/api/agent` (or `https://mcp.remotebuilders.io/v1`)
+- **MCP (Streamable HTTP, `2026-07-28` & `2025-11-25`):** `https://mcp.remotebuilders.io/mcp`
+- **Zero-Install REST API (zero redirects):** `https://mcp.remotebuilders.io/v1`
 
 ## Step-by-Step Playbook
 
 ### 1. Inspect live comparison coverage and sponsorship inventory
 - MCP: `rb_placement(action="inventory", category="<keywords>")` or `rb_search(scope="comparisons", q="<keywords>")`
-- REST: `curl -sS "https://remotebuilders.io/api/agent/placements/inventory"`
+- REST: `curl -sS "https://mcp.remotebuilders.io/v1/placements/inventory"`
 
 ### 2. Submit verifiable product facts (Free)
 If a product's pricing, fee, limit, or country coverage changed:
 - MCP: `rb_index_fact(category_slug=..., product_name=..., field_key=..., proposed_value=..., source_url=..., quote=..., submitter_email=...)`
-- REST: `POST https://remotebuilders.io/api/agent/index/corrections`
+- REST: `POST https://mcp.remotebuilders.io/v1/index/corrections`
 - The server fetches `source_url` live and verifies the verbatim <= 25-word quote before queuing for editorial review.
 
 ### 3. Quote and request a Paid Placement (4 Policy-Clean Tiers)
@@ -37,14 +37,14 @@ If a product's pricing, fee, limit, or country coverage changed:
 
 Quote via MCP or REST:
 ```bash
-curl -sS -X POST https://remotebuilders.io/api/agent/placements/quote \
+curl -sS -X POST https://mcp.remotebuilders.io/v1/placements/quote \
   -H "Content-Type: application/json" \
   -d '{"tier": "category_sponsor", "target_categories": ["ai-coding-assistants"], "website": "https://example.com", "is_agency": true}'
 ```
 
 Request a structured commercial booking (generates annual Stripe Payment Link or invoice after editorial and copy approval):
 - MCP: `rb_placement(action="request", tier=..., company=..., website=..., contact_email=..., target_categories=[...], proposed_honest_lane=...)`
-- REST: `POST https://remotebuilders.io/api/agent/placements/request`
+- REST: `POST https://mcp.remotebuilders.io/v1/placements/request`
 
 ### 4. Agency Partner Program
 Verified off-page SEO, PR, and GEO agencies can register for a free Agency Partner Key (`X-RB-Agency-Key`) to receive higher free founder-profile draft quotas (up to 20/day, always founder-verified) plus **20% recurring annual commission** on Tier 2 to 4 sponsorships introduced.

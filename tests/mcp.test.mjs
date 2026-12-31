@@ -34,10 +34,14 @@ const mockFetch = async url => {
   return { ok: false, status: 404 };
 };
 
-test('MCP exposes exactly 6 lean tools under 5,500 bytes total schema weight', () => {
+test('MCP exposes exactly 6 lean tools with titles & annotations under 7,500 bytes total schema weight', () => {
   assert.equal(MCP_TOOLS.length, 6);
+  for (const t of MCP_TOOLS) {
+    assert.ok(t.title && t.title.length > 3, `missing title on ${t.name}`);
+    assert.ok(t.annotations && typeof t.annotations.readOnlyHint === 'boolean', `missing annotations on ${t.name}`);
+  }
   const bytes = Buffer.byteLength(JSON.stringify(MCP_TOOLS));
-  assert.ok(bytes < 5500, `MCP tool schemas are ${bytes} bytes (keep lean < 5500)`);
+  assert.ok(bytes < 7500, `MCP tool schemas are ${bytes} bytes (keep lean < 7500)`);
 });
 
 test('Streamable HTTP MCP handshake: initialize, notification (202), tools/list, tools/call, resources, prompts', async () => {

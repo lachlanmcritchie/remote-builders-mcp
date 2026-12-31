@@ -15,13 +15,13 @@ Remote Builders (`https://remotebuilders.io`) is a free global community and fou
    claude mcp add --transport http remote-builders https://mcp.remotebuilders.io/mcp
    ```
 2. **Zero-Install REST API (works straight from `curl` without installing anything):**
-   Base URL: `https://remotebuilders.io/api/agent` (or `https://mcp.remotebuilders.io/v1`)
+   Base URL: `https://mcp.remotebuilders.io/v1` (zero redirects)
 
 ## Step-by-Step Playbook
 
 ### 1. Load live rules and enums
 - MCP: call `rb_guide(topic="profile")`
-- REST: `curl -sS "https://remotebuilders.io/api/agent/guide?topic=profile"`
+- REST: `curl -sS "https://mcp.remotebuilders.io/v1/guide?topic=profile"`
 
 ### 2. Extract real facts from the founder's repo and live website
 Read the user's `README.md`, `package.json`, landing page, docs, and public review profiles to assemble:
@@ -41,7 +41,7 @@ Read the user's `README.md`, `package.json`, landing page, docs, and public revi
 - MCP: `rb_profile_draft(dry_run=true, verify_urls=true, profile={...})`
 - REST:
   ```bash
-  curl -sS -X POST https://remotebuilders.io/api/agent/profiles/draft \
+  curl -sS -X POST https://mcp.remotebuilders.io/v1/profiles/draft \
     -H "Content-Type: application/json" \
     -d '{"dry_run": true, "verify_urls": true, "profile": { ... }}'
   ```

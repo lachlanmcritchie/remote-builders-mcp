@@ -145,7 +145,11 @@ export default async function handler(req, res, { env = process.env, fetchImpl =
 
     // GET /v1/profiles/status?draft_token=...
     if (req.method === 'GET' && route === 'profiles/status') {
-      const data = await executeTool('rb_profile_manage', { draft_token: url.searchParams.get('draft_token') || '' }, ctx);
+      const data = await executeTool(
+        'rb_profile_manage',
+        { draft_token: url.searchParams.get('draft_token') || url.searchParams.get('token') || '' },
+        ctx,
+      );
       return sendJson(res, data.found ? 200 : 404, data);
     }
 
@@ -244,7 +248,7 @@ export default async function handler(req, res, { env = process.env, fetchImpl =
     if (req.method === 'GET' && route === 'placements/status') {
       const data = await executeTool(
         'rb_placement',
-        { action: 'status', inquiry_token: url.searchParams.get('inquiry_token') || '' },
+        { action: 'status', inquiry_token: url.searchParams.get('inquiry_token') || url.searchParams.get('request_id') || '' },
         ctx,
       );
       return sendJson(res, data.found ? 200 : 404, data);

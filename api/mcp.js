@@ -58,6 +58,7 @@ export default async function handler(req, res, { env = process.env, fetchImpl =
   const ctx = {
     agencyKey: req.headers?.['x-rb-agency-key'] || null,
     authHeader: req.headers?.authorization || null,
+    protocolVersionHeader: req.headers?.['mcp-protocol-version'] || null,
     env,
     fetchImpl,
   };
