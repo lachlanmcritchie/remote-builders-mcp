@@ -4,6 +4,8 @@
   "rewrites": [
     { "source": "/", "destination": "/api/well-known?file=root" },
     { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/mcp/server-card", "destination": "/api/well-known?file=discovery-card" },
+    { "source": "/.well-known/ai-catalog.json", "destination": "/api/well-known?file=ai-catalog" },
     { "source": "/v1/:route(.*)", "destination": "/api/v1?route=:route" },
     { "source": "/.well-known/mcp/server-card.json", "destination": "/api/well-known?file=server-card" },
     { "source": "/.well-known/mcp.json", "destination": "/api/well-known?file=server-card" },

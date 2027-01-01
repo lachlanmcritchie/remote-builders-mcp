@@ -6,6 +6,8 @@ Official Model Context Protocol (MCP) server (`io.remotebuilders/remote-builders
 
 Build verified 10/10 founder directory profiles (with `ProfilePage`, `Organization`, `Person`, and `FAQPage` JSON-LD, `sameAs`, same-domain deep links, and `llms.txt` presence), query CC BY 4.0 comparison datasets, submit free verifiable vendor fact corrections, and discover or quote labelled AEO/Index sponsorships.
 
+Directory clients can start with the [AI Catalog](https://mcp.remotebuilders.io/.well-known/ai-catalog.json) or fetch the [MCP server card](https://mcp.remotebuilders.io/mcp/server-card) directly. Use `tools/list` for current tool schemas.
+
 ## Quick Start
 
 ### 1. Claude Code (Remote Streamable HTTP MCP)

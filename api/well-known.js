@@ -15,6 +15,33 @@ export default function handler(req, res) {
   const url = new URL(req.url, MCP_ORIGIN);
   const file = url.searchParams.get('file') || 'root';
 
+  // Public v1 discovery. Retain the legacy tool-rich documents below for older clients.
+  if (file === 'ai-catalog') {
+    return sendJson(res, 200, {
+      specVersion: '1.0',
+      host: { identifier: MCP_ORIGIN, displayName: 'Remote Builders', documentationUrl: `${SITE_ORIGIN}/mcp/` },
+      entries: [{
+        identifier: 'urn:air:remotebuilders.io:mcp:remote-builders',
+        type: 'application/mcp-server-card+json',
+        url: `${MCP_ORIGIN}/mcp/server-card`,
+      }],
+    }, { 'Content-Type': 'application/ai-catalog+json; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+  }
+  if (file === 'discovery-card') {
+    const endpoint = `${MCP_ORIGIN}/mcp`;
+    return sendJson(res, 200, {
+      $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+      name: SERVER_NAME,
+      title: 'Remote Builders',
+      version: SERVER_VERSION,
+      description: 'Draft a free founder profile, search the directory and check comparison facts and sponsorships.',
+      websiteUrl: `${SITE_ORIGIN}/mcp/`,
+      repository: { url: 'https://github.com/lachlanmcritchie/remote-builders-mcp', source: 'github' },
+      remotes: [{ type: 'streamable-http', url: endpoint, supportedProtocolVersions: SUPPORTED_PROTOCOL_VERSIONS }],
+      _meta: { 'com.pulsemcp/remotes': [{ url: endpoint, authentication: 'open' }] },
+    }, { 'Content-Type': 'application/mcp-server-card+json; charset=utf-8', 'Cache-Control': 'public, max-age=300' });
+  }
+
   if (file === 'server-card') {
     return sendJson(res, 200, {
       schema_version: '2026-01',
@@ -103,6 +130,8 @@ export default function handler(req, res) {
     partners: `${SITE_ORIGIN}/partners/`,
     skill: `${SITE_ORIGIN}/SKILL.md`,
     openapi: `${SITE_ORIGIN}/openapi.json`,
+    ai_catalog: `${MCP_ORIGIN}/.well-known/ai-catalog.json`,
+    discovery_card: `${MCP_ORIGIN}/mcp/server-card`,
     server_card: `${MCP_ORIGIN}/.well-known/mcp/server-card.json`,
   }, { 'Cache-Control': 'public, max-age=300' });
 }
