@@ -144,7 +144,11 @@ async function runStdioBridge() {
       process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Invalid JSON' } }) + '\n');
       continue;
     }
-    const notification = request?.method && request.id === undefined;
+    // The March 2025 protocol allows a batch in one frame. Never answer a notification.
+    const batch = Array.isArray(request);
+    const requests = batch ? request : [request];
+    const pending = requests.filter(item => !(item?.method && item.id === undefined));
+    const notification = requests.length > 0 && pending.length === 0;
     try {
       const res = await fetch(`${BASE}/mcp`, {
         method: 'POST',
@@ -157,7 +161,9 @@ async function runStdioBridge() {
       }
       // HTTP responses may be indented. Each stdio frame must be a single line.
       const reply = await res.json();
-      if (reply?.jsonrpc !== '2.0' || !('result' in reply || 'error' in reply)) {
+      const replies = Array.isArray(reply) ? reply : [reply];
+      if (batch !== Array.isArray(reply) || !replies.length ||
+          !replies.every(item => item?.jsonrpc === '2.0' && ('result' in item || 'error' in item))) {
         throw new Error('Unexpected MCP reply');
       }
       if (reply.id === null && reply.error) reply.id = request?.id ?? null;
@@ -165,7 +171,8 @@ async function runStdioBridge() {
     } catch {
       if (notification) continue;
       const error = { code: -32603, message: 'Could not get a valid reply from the Remote Builders MCP endpoint.' };
-      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: request?.id ?? null, error }) + '\n');
+      const errors = pending.map(item => ({ jsonrpc: '2.0', id: item?.id ?? null, error }));
+      process.stdout.write(JSON.stringify(batch ? errors : errors[0]) + '\n');
     }
   }
 }

@@ -46,16 +46,22 @@ test('stdio emits one JSON-RPC line per request, ignores notifications and recov
     {id: 'bad', method: 'ping'},
     {id: 2, method: 'tools/list'},
   ]) cli.stdin.write(JSON.stringify({jsonrpc: '2.0', ...message}) + '\n');
+  const notice = {jsonrpc: '2.0', method: 'notifications/initialized'};
+  const ping = id => ({jsonrpc: '2.0', id, method: 'ping'});
+  cli.stdin.write(JSON.stringify([ping('a'), notice, ping(3)]) + '\n');
+  cli.stdin.write(JSON.stringify([notice, notice]) + '\n');
   cli.stdin.end();
   assert.equal((await closed)[0], 0, stderr);
   const lines = stdout.trimEnd().split('\n');
-  assert.equal(lines.length, 3);
-  const [init, error, list] = lines.map(line => JSON.parse(line));
+  assert.equal(lines.length, 4);
+  const [init, error, list, batch] = lines.map(line => JSON.parse(line));
   assert.equal(init.id, 0);
   assert.equal(init.result.serverInfo.name, 'io.remotebuilders/remote-builders');
   assert.equal(error.id, 'bad');
   assert.equal(error.error.code, -32603);
   assert.doesNotMatch(stdout, /<html>/);
+  assert.deepEqual(batch.map(r => r.id), ['a', 3]);
+  assert.ok(batch.every(r => r.jsonrpc === '2.0' && r.result));
   assert.equal(list.id, 2);
   assert.ok(list.result.tools.some(tool => tool.name === 'rb_profile_draft'));
 });

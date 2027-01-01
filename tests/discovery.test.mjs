@@ -50,3 +50,28 @@ test('existing tool-rich discovery routes remain available', () => {
     assert.ok(card.tools.some(t => t.name === 'rb_profile_draft'));
   }
 });
+
+test('browser clients can preflight and revalidate the discovery documents', () => {
+  for (const path of ['/.well-known/ai-catalog.json', '/mcp/server-card']) {
+    const url = routes.find(route => route.source === path).destination;
+    function request(method, headers = {}) {
+      const response = {};
+      handler({method, url, headers}, {
+        writeHead(status, fields) { Object.assign(response, {status, fields}); },
+        end(body) { response.body = body; },
+      });
+      return response;
+    }
+    const preflight = request('OPTIONS');
+    assert.equal(preflight.status, 204);
+    assert.match(preflight.fields['Access-Control-Allow-Headers'], /If-None-Match/i);
+    const first = request('GET');
+    assert.match(first.fields['Access-Control-Expose-Headers'], /ETag/i);
+    assert.match(first.fields.ETag, /^".+"$/);
+    const repeat = request('GET', {'if-none-match': '"older", W/' + first.fields.ETag});
+    assert.equal(repeat.status, 304);
+    assert.equal(repeat.fields.ETag, first.fields.ETag);
+    assert.equal(repeat.body, undefined);
+    assert.equal(request('GET', {'if-none-match': '"older"'}).status, 200);
+  }
+});
