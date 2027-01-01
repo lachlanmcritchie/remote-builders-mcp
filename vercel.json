@@ -1,9 +1,12 @@
 {
   "framework": null,
+  "buildCommand": "node --test --test-concurrency=2 tests/*.test.mjs && mkdir -p public && cp server.json public/server.json",
   "trailingSlash": false,
   "rewrites": [
     { "source": "/", "destination": "/api/well-known?file=root" },
     { "source": "/mcp", "destination": "/api/mcp" },
+    { "source": "/mcp/server-card", "destination": "/api/well-known?file=discovery-card" },
+    { "source": "/.well-known/ai-catalog.json", "destination": "/api/well-known?file=ai-catalog" },
     { "source": "/v1/:route(.*)", "destination": "/api/v1?route=:route" },
     { "source": "/.well-known/mcp/server-card.json", "destination": "/api/well-known?file=server-card" },
     { "source": "/.well-known/mcp.json", "destination": "/api/well-known?file=server-card" },
@@ -23,7 +26,7 @@
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "Access-Control-Allow-Origin", "value": "*" },
         { "key": "Access-Control-Allow-Methods", "value": "GET, POST, PATCH, DELETE, OPTIONS" },
-        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version, MCP-Method, MCP-Name, Last-Event-Id, X-RB-Agency-Key" }
+        { "key": "Access-Control-Allow-Headers", "value": "Content-Type, If-None-Match, Accept, Authorization, Mcp-Session-Id, MCP-Protocol-Version, MCP-Method, MCP-Name, Last-Event-Id, X-RB-Agency-Key" }
       ]
     }
   ]

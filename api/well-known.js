@@ -1,5 +1,6 @@
 // Serves /.well-known/* discovery manifests on mcp.remotebuilders.io.
 
+import { createHash } from 'node:crypto';
 import {
   MCP_ORIGIN,
   MEMBERS_ORIGIN,
@@ -10,10 +11,55 @@ import {
 import { sendEmpty, sendJson } from '../lib/http.mjs';
 import { MCP_TOOLS, SUPPORTED_PROTOCOL_VERSIONS } from '../lib/mcp-protocol.mjs';
 
+const discoveryCors = {
+  'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, If-None-Match',
+  'Access-Control-Expose-Headers': 'ETag',
+};
+
+function sendDiscovery(req, res, type, document) {
+  const tag = '"' + createHash('sha256').update(JSON.stringify(document)).digest('hex') + '"';
+  const headers = { ...discoveryCors, 'Cache-Control': 'public, max-age=300', ETag: tag };
+  const matches = String(req.headers?.['if-none-match'] || '').split(',')
+    .some(value => value.trim() === '*' || value.trim().replace(/^W\//, '') === tag);
+  if (matches && ['GET', 'HEAD'].includes(req.method)) return sendEmpty(res, 304, headers);
+  return sendJson(res, 200, document, { ...headers, 'Content-Type': type + '; charset=utf-8' });
+}
+
 export default function handler(req, res) {
-  if (req.method === 'OPTIONS') return sendEmpty(res, 204);
   const url = new URL(req.url, MCP_ORIGIN);
   const file = url.searchParams.get('file') || 'root';
+
+  if (req.method === 'OPTIONS') {
+    return sendEmpty(res, 204, ['ai-catalog', 'discovery-card'].includes(file) ? discoveryCors : {});
+  }
+
+  // Public v1 discovery. Retain the legacy tool-rich documents below for older clients.
+  if (file === 'ai-catalog') {
+    return sendDiscovery(req, res, 'application/ai-catalog+json', {
+      specVersion: '1.0',
+      host: { identifier: MCP_ORIGIN, displayName: 'Remote Builders', documentationUrl: `${SITE_ORIGIN}/mcp/` },
+      entries: [{
+        identifier: 'urn:air:remotebuilders.io:mcp:remote-builders',
+        type: 'application/mcp-server-card+json',
+        url: `${MCP_ORIGIN}/mcp/server-card`,
+      }],
+    });
+  }
+  if (file === 'discovery-card') {
+    const endpoint = `${MCP_ORIGIN}/mcp`;
+    return sendDiscovery(req, res, 'application/mcp-server-card+json', {
+      $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+      name: SERVER_NAME,
+      title: 'Remote Builders',
+      version: SERVER_VERSION,
+      description: 'Draft a free founder profile, search the directory and check comparison facts and sponsorships.',
+      websiteUrl: `${SITE_ORIGIN}/mcp/`,
+      repository: { url: 'https://github.com/lachlanmcritchie/remote-builders-mcp', source: 'github' },
+      remotes: [{ type: 'streamable-http', url: endpoint, supportedProtocolVersions: SUPPORTED_PROTOCOL_VERSIONS }],
+      _meta: { 'com.pulsemcp/remotes': [{ url: endpoint, authentication: 'open' }] },
+    });
+  }
 
   if (file === 'server-card') {
     return sendJson(res, 200, {
@@ -103,6 +149,8 @@ export default function handler(req, res) {
     partners: `${SITE_ORIGIN}/partners/`,
     skill: `${SITE_ORIGIN}/SKILL.md`,
     openapi: `${SITE_ORIGIN}/openapi.json`,
+    ai_catalog: `${MCP_ORIGIN}/.well-known/ai-catalog.json`,
+    discovery_card: `${MCP_ORIGIN}/mcp/server-card`,
     server_card: `${MCP_ORIGIN}/.well-known/mcp/server-card.json`,
   }, { 'Cache-Control': 'public, max-age=300' });
 }
