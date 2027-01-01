@@ -1,6 +1,6 @@
 {
   "framework": null,
-  "buildCommand": "node --test --test-concurrency=2 tests/*.test.mjs",
+  "buildCommand": "node --test --test-concurrency=2 tests/*.test.mjs && mkdir -p public && cp server.json public/server.json",
   "trailingSlash": false,
   "rewrites": [
     { "source": "/", "destination": "/api/well-known?file=root" },
