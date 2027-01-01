@@ -1,6 +1,6 @@
 {
   "name": "remote-builders",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Build verified founder directory profiles with JSON-LD and llms.txt, search Remote Builders members, perks and CC BY 4.0 Index datasets, and quote or request labelled AEO/Index placements.",
   "author": {
     "name": "Remote Builders",
@@ -9,10 +9,19 @@
   "homepage": "https://remotebuilders.io/mcp/",
   "repository": "https://github.com/lachlanmcritchie/remote-builders-mcp",
   "license": "MIT",
-  "keywords": ["remote-builders", "founder-directory", "seo", "aeo", "geo", "mcp", "startup"],
-  "mcpServers": "./.mcp.json",
+  "keywords": [
+    "remote-builders",
+    "founder-directory",
+    "seo",
+    "aeo",
+    "geo",
+    "mcp",
+    "startup"
+  ],
+  "mcpServers": "./.claude-plugin/.mcp.json",
   "skills": [
     "./skills/remotebuilders-founder-profile",
-    "./skills/remotebuilders-aeo-placements"
+    "./skills/remotebuilders-aeo-placements",
+    "./skills/startup-aeo-launch-check"
   ]
 }

@@ -1,18 +1,18 @@
 #!/usr/bin/env node
 // Zero-dependency CLI & stdio MCP bridge for Remote Builders.
 // Usage:
-//   npx -y remotebuilders guide [profile|correction|sponsor]
-//   npx -y remotebuilders search <directory|comparisons|perks|events|inventory> [query]
-//   npx -y remotebuilders login
-//   npx -y remotebuilders profile init [dir] [--out remotebuilders-profile.json] [--stdout]
-//   npx -y remotebuilders profile validate <profile.json> [--verify-urls]
-//   npx -y remotebuilders profile draft <profile.json> [--verify-urls]
-//   npx -y remotebuilders profile update <slug> <profile.json> [--verify-urls]
-//   npx -y remotebuilders profile status <slug> [--token <draft_token>]
-//   npx -y remotebuilders inventory [category]
-//   npx -y remotebuilders quote --tier category_sponsor --categories ai-coding-assistants --website https://acme.com
-//   npx -y remotebuilders agency stats
-//   npx -y remotebuilders mcp   (stdio-to-Streamable-HTTP bridge for stdio-only MCP clients)
+//   remotebuilders guide [profile|correction|sponsor]
+//   remotebuilders search <directory|comparisons|perks|events|inventory> [query]
+//   remotebuilders login
+//   remotebuilders profile init [dir] [--out remotebuilders-profile.json] [--stdout]
+//   remotebuilders profile validate <profile.json> [--verify-urls]
+//   remotebuilders profile draft <profile.json> [--verify-urls]
+//   remotebuilders profile update <slug> <profile.json> [--verify-urls]
+//   remotebuilders profile status <slug> [--token <draft_token>]
+//   remotebuilders inventory [category]
+//   remotebuilders quote --tier category_sponsor --categories ai-coding-assistants --website https://acme.com
+//   remotebuilders agency stats
+//   remotebuilders mcp   (stdio-to-Streamable-HTTP bridge for stdio-only MCP clients)
 
 import { chmod, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
@@ -137,21 +137,35 @@ async function runStdioBridge() {
   for await (const line of rl) {
     const trimmed = line.trim();
     if (!trimmed) continue;
+    let request;
+    try {
+      request = JSON.parse(trimmed);
+    } catch {
+      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Invalid JSON' } }) + '\n');
+      continue;
+    }
+    const notification = request?.method && request.id === undefined;
     try {
       const res = await fetch(`${BASE}/mcp`, {
         method: 'POST',
-        headers: buildHeaders({}, token),
+        headers: buildHeaders({ Accept: 'application/json, text/event-stream' }, token),
         body: trimmed,
       });
-      if (res.status === 202 || res.status === 204) continue;
-      const out = (await res.text()).trim();
-      if (out) process.stdout.write(`${out}\n`);
-    } catch (err) {
-      let id = null;
-      try {
-        id = JSON.parse(trimmed).id ?? null;
-      } catch {}
-      process.stdout.write(`${JSON.stringify({ jsonrpc: '2.0', id, error: { code: -32603, message: err.message } })}\n`);
+      if (notification || res.status === 202 || res.status === 204) {
+        await res.body?.cancel();
+        continue;
+      }
+      // HTTP responses may be indented. Each stdio frame must be a single line.
+      const reply = await res.json();
+      if (reply?.jsonrpc !== '2.0' || !('result' in reply || 'error' in reply)) {
+        throw new Error('Unexpected MCP reply');
+      }
+      if (reply.id === null && reply.error) reply.id = request?.id ?? null;
+      process.stdout.write(JSON.stringify(reply) + '\n');
+    } catch {
+      if (notification) continue;
+      const error = { code: -32603, message: 'Could not get a valid reply from the Remote Builders MCP endpoint.' };
+      process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: request?.id ?? null, error }) + '\n');
     }
   }
 }
@@ -248,7 +262,7 @@ Commands:
       await writeFile(outPath, `${JSON.stringify(draft, null, 2)}\n`, 'utf8');
       console.log(`Wrote starter profile to ${outPath}`);
       console.log('Edit your founder details, then run:');
-      console.log(`  npx -y remotebuilders profile validate ${outPath} --verify-urls`);
+      console.log(`  node ${JSON.stringify(process.argv[1])} profile validate ${JSON.stringify(outPath)} --verify-urls`);
       return;
     }
     if (sub === 'validate' || sub === 'draft') {

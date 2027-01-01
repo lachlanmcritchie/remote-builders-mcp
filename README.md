@@ -2,7 +2,7 @@
 
 [![Remote Builders MCP connector](https://glama.ai/mcp/connectors/io.remotebuilders/remote-builders/badges/score.svg)](https://glama.ai/mcp/connectors/io.remotebuilders/remote-builders)
 
-Official Model Context Protocol (MCP) server (`io.remotebuilders/remote-builders` on the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.remotebuilders%2Fremote-builders/versions/1.1.0) and [Glama](https://glama.ai/mcp/connectors/io.remotebuilders/remote-builders)), zero-install REST API, Agent Skills, and zero-dependency CLI for **[Remote Builders](https://remotebuilders.io)**.
+Official Model Context Protocol (MCP) server (`io.remotebuilders/remote-builders` on the [Official MCP Registry](https://registry.modelcontextprotocol.io/v0.1/servers/io.remotebuilders%2Fremote-builders/versions/latest) and [Glama](https://glama.ai/mcp/connectors/io.remotebuilders/remote-builders)), zero-install REST API, Agent Skills, and zero-dependency CLI for **[Remote Builders](https://remotebuilders.io)**.
 
 Build verified 10/10 founder directory profiles (with `ProfilePage`, `Organization`, `Person`, and `FAQPage` JSON-LD, `sameAs`, same-domain deep links, and `llms.txt` presence), query CC BY 4.0 comparison datasets, submit free verifiable vendor fact corrections, and discover or quote labelled AEO/Index sponsorships.
 
@@ -44,21 +44,26 @@ curl -sS -X POST https://mcp.remotebuilders.io/v1/profiles/draft \
   }'
 ```
 
-### 4. Zero-Dependency CLI / Stdio Bridge
+### 4. CLI and stdio bridge
+
+Use Node.js 20 or later. Run the CLI from this repository. It has no dependencies to install. The bridge connects to the hosted server.
+
 ```bash
-npx -y remotebuilders guide profile
-npx -y remotebuilders profile init .
-npx -y remotebuilders profile validate remotebuilders-profile.json --verify-urls
-npx -y remotebuilders profile draft remotebuilders-profile.json
-npx -y remotebuilders login
-npx -y remotebuilders profile update <slug> remotebuilders-profile.json
-npx -y remotebuilders search comparisons ai
-npx -y remotebuilders inventory
-npx -y remotebuilders agency stats
-npx -y remotebuilders mcp   # stdio bridge for stdio-only MCP clients
+git clone https://github.com/lachlanmcritchie/remote-builders-mcp.git
+cd remote-builders-mcp
+node bin/remotebuilders.mjs guide profile
+node bin/remotebuilders.mjs profile init /path/to/your-project --out remotebuilders-profile.json
+node bin/remotebuilders.mjs profile validate remotebuilders-profile.json --verify-urls
+node bin/remotebuilders.mjs profile draft remotebuilders-profile.json
+node bin/remotebuilders.mjs login
+node bin/remotebuilders.mjs profile update your-claimed-slug remotebuilders-profile.json
+node bin/remotebuilders.mjs search comparisons ai
+node bin/remotebuilders.mjs inventory
+node bin/remotebuilders.mjs agency stats
+node bin/remotebuilders.mjs mcp   # stdio bridge for stdio-only MCP clients
 ```
 
-## Tools (6 Lean Tools, <1,000 Schema Tokens)
+## MCP tools
 
 | Tool | Mirror REST Route | Purpose |
 |---|---|---|
@@ -69,7 +74,7 @@ npx -y remotebuilders mcp   # stdio bridge for stdio-only MCP clients
 | `rb_index_fact` | `POST /v1/index/corrections` | Free vendor right-of-reply with live URL + verbatim <= 25-word quote check |
 | `rb_placement` | `GET/POST /v1/placements/*` | Browse Index sponsorship inventory, quote annual bundles, request booking |
 
-Additional v1.1 REST endpoints:
+Additional REST endpoints
 - `GET /v1/live-profile/:slug[.md|.json]`: Edge-cached HTML, Markdown, and JSON profile renderer
 - `GET /v1/agency/stats`: Authenticated agency partner claim-rate and recurring referral stats (`X-RB-Agency-Key`)
 - `POST /v1/webhooks/stripe`: HMAC-SHA256 verified Stripe webhook for approved sponsorship payment confirmation
